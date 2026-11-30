@@ -2,1360 +2,607 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Entretien</title>
 
   <!-- PWA -->
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#111111" />
+  <meta name="theme-color" content="#ECEFF3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#10161D" media="(prefers-color-scheme: dark)" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Entretien" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="preload" href="fonts/barlow-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+
   <style>
-    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; }
-    body { margin: 0; background: #f6f7f9; color: #111; }
-    header { padding: 14px 16px; background: #fff; position: sticky; top: 0; border-bottom: 1px solid #e6e8ee; z-index: 3; }
-    main { padding: 12px; max-width: 980px; margin: 0 auto; padding-bottom: 70px; }
+    @font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("fonts/barlow-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("fonts/barlow-latin-600-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url("fonts/barlow-latin-700-normal.woff2") format("woff2"); }
 
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
-    button { border: 1px solid #d7dbe6; background: #fff; border-radius: 10px; padding: 10px 12px; font-weight: 800; }
-    button.primary { background: #111; color: #fff; border-color: #111; }
-    button.danger { border-color: #ffced0; }
-    button:active { transform: scale(0.99); }
-    button[disabled]{ opacity:.55; }
-
-    .pill { font-size: 12px; border: 1px solid #e6e8ee; border-radius: 999px; padding: 6px 10px; background: #fff; }
-
-    .list { display: grid; gap: 10px; margin-top: 12px; }
-    .row {
-      display: grid;
-      grid-template-columns: 38px 1fr auto;
-      gap: 10px;
-      align-items: center;
-      padding: 10px;
-      border: 1px solid #eef0f6;
-      border-radius: 12px;
-      background: #fff;
+    :root {
+      color-scheme: light dark;
+      --font: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --bg: #ECEFF3;
+      --surface: #FFFFFF;
+      --surface-2: #F4F6F8;
+      --ink: #17202A;
+      --muted: #5B6876;
+      --line: #D5DCE3;
+      --accent: #2449C7;
+      --accent-ink: #FFFFFF;
+      --late: #C8283A;  --late-bg: #FCE9EB;
+      --soon: #E5A100; --soon-text: #8F5F00; --soon-bg: #FFF4DB;
+      --ok: #1D8A51;   --ok-bg: #E4F4EA;
+      --shadow: 0 10px 30px rgba(23, 32, 42, .18);
+      --tabbar-h: 62px;
     }
-    .row.selected { outline: 2px solid #111; }
-
-    .desc { font-weight: 900; user-select: text; -webkit-user-select: text; cursor: default; line-height: 1.1; }
-
-    .meta { margin-top: 6px; display: grid; gap: 4px; }
-    .meta-line { display:flex; gap: 10px; flex-wrap: wrap; align-items: baseline; font-size: 12px; color: #333; }
-    .k { color: #555; font-weight: 800; }
-    .v { font-weight: 950; }
-
-    .status { font-size: 12px; font-weight: 900; padding: 6px 8px; border-radius: 999px; border: 1px solid #eee; white-space: nowrap; }
-    .due { color: #b00020; border-color: #ffd3da; background: #fff5f6; }
-    .ok { color: #116b2f; border-color: #cfe9d8; background: #f3fbf6; }
-
-    .actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
-    .chk-wrap { display: flex; justify-content: center; }
-    input[type="checkbox"] { width: 22px; height: 22px; }
-
-    .due-banner {
-      background: #fff5f6;
-      border: 1px solid #ffd3da;
-      color: #b00020;
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-    .due-banner .t { font-weight: 1000; }
-    .due-banner ul { margin: 8px 0 0 18px; padding: 0; }
-    .due-banner li { margin: 4px 0; }
-    .small { font-size: 12px; opacity: .9; }
-
-    .save-btn-wrap {
-      position: relative;
-      flex-shrink: 0;
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #10161D;
+        --surface: #18212A;
+        --surface-2: #1F2933;
+        --ink: #E7ECF1;
+        --muted: #93A0AD;
+        --line: #2B3743;
+        --accent: #7D96FF;
+        --accent-ink: #0C1224;
+        --late: #FF6B78;  --late-bg: #3A1A20;
+        --soon: #F2B533; --soon-text: #F2B533; --soon-bg: #3A2E12;
+        --ok: #4CC584;   --ok-bg: #153024;
+        --shadow: 0 10px 30px rgba(0, 0, 0, .5);
+      }
     }
 
-    .btn-save-header {
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 12px;
-      font-size: 22px;
-      font-weight: 900;
-      background: #111;
-      color: #fff;
-      border-color: #111;
-      transition: opacity 0.15s, transform 0.1s;
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font: 400 16px/1.4 var(--font);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
     }
-    .btn-save-header[disabled] {
-      opacity: .35;
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; -webkit-user-select: none; user-select: none; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    [hidden], .hidden { display: none !important; }
+    .i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    .app { max-width: 640px; margin: 0 auto; min-height: 100dvh; }
+    main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 96px); }
+
+    /* ── En-tête de chaque vue ───────────────────────────────── */
+    .top { padding: calc(env(safe-area-inset-top) + 16px) 22px 6px; }
+    .top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--muted); font-size: 15px; }
+    .app-name { font-weight: 600; color: var(--ink); }
+    .headline { font: 700 34px/1.05 var(--font); letter-spacing: -.01em; margin: 18px 0 6px; overflow-wrap: anywhere; }
+    .headline.is-late { color: var(--late); }
+    .subline { margin: 0; color: var(--muted); font-size: 16px; }
+
+    .search {
+      display: flex; align-items: center; gap: 8px; margin-top: 16px;
+      background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 0 12px;
+      color: var(--muted);
     }
-    .btn-save-header:active:not([disabled]) {
-      transform: scale(0.96);
+    .search input { border: 0; background: none; padding: 11px 0; width: 100%; outline: none; font-size: 16px; color: var(--ink); }
+    .search:focus-within { border-color: var(--accent); }
+
+    .notice {
+      margin: 12px 14px 0; padding: 12px 14px; border-radius: 12px;
+      background: var(--soon-bg); color: var(--soon-text); font-size: 15px;
     }
 
-    .save-toast {
-      position: absolute;
-      top: calc(100% + 8px);
-      right: 0;
-      background: #116b2f;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 10px;
-      white-space: nowrap;
-      pointer-events: none;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
-      opacity: 0;
-      transform: translateY(-4px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 10;
+    /* ── Listes ──────────────────────────────────────────────── */
+    .section-title {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin: 26px 26px 8px; font: 600 16px var(--font); color: var(--muted);
     }
-    .save-toast::before {
-      content: '';
-      position: absolute;
-      bottom: 100%;
-      right: 12px;
-      border: 5px solid transparent;
-      border-bottom-color: #116b2f;
+    .section-title.late { color: var(--late); }
+    .list { list-style: none; margin: 0 12px; padding: 0; background: var(--surface); border-radius: 16px; overflow: hidden; }
+    .list > li + li { border-top: 1px solid var(--line); }
+
+    .task { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+    .task-main {
+      display: flex; align-items: center; gap: 14px; min-width: 0;
+      padding: 13px 6px 13px 14px; border: 0; background: none; text-align: left;
     }
-    .save-toast.visible {
-      opacity: 1;
-      transform: translateY(0);
+    .task-main:active { background: var(--surface-2); }
+    .task-text { display: grid; gap: 1px; min-width: 0; }
+    .task-title { font-weight: 600; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+    .task-when { font-weight: 600; font-size: 15px; color: var(--ok); }
+    .task-meta { font-size: 14px; color: var(--muted); }
+    .task-note { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tag {
+      justify-self: start; margin: 2px 0 1px; padding: 1px 8px; border-radius: 999px;
+      background: var(--soon-bg); color: var(--soon-text); font-size: 13px; font-weight: 600;
     }
 
-    .bottom-bar {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(255,255,255,.92);
-      backdrop-filter: blur(6px);
-      border-top: 1px solid #e6e8ee;
-      padding: 8px 10px;
-      z-index: 4;
+    .st-late .task-when { color: var(--late); }
+    .st-soon .task-when { color: var(--soon-text); }
+
+    .done-btn {
+      margin-right: 12px; min-height: 42px; padding: 0 14px 0 11px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1.5px solid var(--accent); background: transparent; color: var(--accent); font-weight: 600; font-size: 15px;
     }
-    .bottom-inner {
-      max-width: 980px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      align-items: center;
+    .done-btn .i { width: 19px; height: 19px; stroke-width: 2.4; }
+    .done-btn:active { background: var(--accent); color: var(--accent-ink); }
+    .st-late .done-btn { background: var(--accent); color: var(--accent-ink); }
+
+    /* ── Jauge : le temps qui reste avant l'échéance ─────────── */
+    .gauge { --c: var(--ok); position: relative; width: 48px; height: 48px; flex: none; }
+    .gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+    .gauge circle { fill: none; stroke-width: 4.5; }
+    .gauge .track { stroke: var(--line); }
+    .gauge .arc { stroke: var(--c); stroke-linecap: round; transition: stroke-dasharray .45s cubic-bezier(.3,.7,.2,1); }
+    .gauge .num {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font: 700 17px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--c);
     }
-    .bottom-actions {
-      display:flex;
-      gap: 8px;
-      justify-content:flex-end;
-      align-items:center;
-      flex-wrap: nowrap;
+    .gauge .num.small { font-size: 14px; }
+    .st-soon .gauge { --c: var(--soon); }
+    .st-soon .gauge .num { color: var(--soon-text); }
+    .st-late .gauge { --c: var(--late); }
+    .st-late .gauge .face { fill: var(--late-bg); stroke: none; }
+    .task.is-done .gauge { --c: var(--ok); }
+    .task.is-done .gauge .face { fill: var(--ok-bg); stroke: none; }
+    .task.is-done .gauge .num .i { width: 22px; height: 22px; stroke-width: 2.6; }
+    .task.is-done .done-btn { opacity: .35; }
+
+    .empty { margin: 34px 22px; color: var(--muted); font-size: 17px; }
+    .empty .btn { margin-top: 16px; }
+
+    /* ── Boutons ─────────────────────────────────────────────── */
+    .btn {
+      min-height: 46px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--line);
+      background: var(--surface); color: var(--ink); font-weight: 600; font-size: 16px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn.danger { color: var(--late); border-color: color-mix(in srgb, var(--late) 40%, var(--line)); }
+    .btn.primary.danger-fill { background: var(--late); border-color: var(--late); color: var(--surface); }
+    .btn.ghost { border-color: transparent; background: none; }
+    .btn.block { width: 100%; }
+    .btn:disabled { opacity: .45; }
+    .btn:active:not(:disabled) { transform: scale(.98); }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 12px; border: 0; background: var(--surface-2); color: var(--ink);
+      display: grid; place-items: center; flex: none;
     }
 
-    .icon-btn{
-      width: 42px;
-      height: 42px;
-      padding: 0;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      border-radius: 12px;
-      font-size: 18px;
-      font-weight: 900;
+    .fab {
+      position: fixed; z-index: 6;
+      right: max(16px, calc(50% - 304px));
+      bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
+      height: 56px; padding: 0 22px 0 18px; border: 0; border-radius: 18px;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 17px;
+      box-shadow: var(--shadow);
+      transition: transform .2s ease;
     }
-    .icon-btn.primary { background:#111; color:#fff; border-color:#111; }
-    .icon-btn[disabled]{ opacity:.55; }
-    .icon{ line-height: 1; }
+    .fab .i { width: 24px; height: 24px; stroke-width: 2.4; }
+    body.snack-on .fab { transform: translateY(-66px); }
 
-    dialog { width: min(560px, 94vw); border: 1px solid #e6e8ee; border-radius: 14px; padding: 0; }
-    dialog::backdrop { background: rgba(0,0,0,.35); }
-    .modal-head { padding: 12px 14px; border-bottom: 1px solid #eef0f6; display: flex; justify-content: space-between; align-items: center; }
-    .modal-body { padding: 12px 14px; }
-    .modal-foot { padding: 12px 14px; border-top: 1px solid #eef0f6; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
-    .count { float: right; font-size: 12px; color: #666; }
-    .tabs { display: flex; gap: 8px; margin-top: 10px; }
-    .tabs button { flex: 1; }
-    .hidden { display: none; }
-    .hist-item { padding: 10px; border: 1px solid #eef0f6; border-radius: 12px; background: #fff; position: relative; }
-    .hist-item .t { font-weight: 900; }
-    .hist-item .s { font-size: 12px; color: #555; margin-top: 2px; }
-    .hist-actions { display: flex; gap: 6px; margin-top: 6px; }
-    .hist-actions button { font-size: 11px; padding: 4px 10px; border-radius: 8px; font-weight: 700; }
-    .hist-actions .btn-edit-hist { border-color: #c8d1e0; background: #f0f2f7; }
-    .hist-actions .btn-del-hist { border-color: #ffced0; background: #fff5f6; color: #b00020; }
-
-    input[type="text"], input[type="number"], input[type="date"], select {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #d7dbe6;
-      border-radius: 10px;
-      font-size: 14px;
-      box-sizing: border-box;
+    /* ── Barre d'onglets ─────────────────────────────────────── */
+    .tabbar {
+      position: fixed; z-index: 5; left: 0; right: 0; bottom: 0;
+      background: var(--surface);
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom);
     }
-    input[disabled] { background: #f3f4f7; color: #333; }
-    label { font-size: 12px; color: #333; font-weight: 900; display: block; margin: 10px 0 6px; }
+    .tabbar-inner { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); height: var(--tabbar-h); }
+    .tabbar a {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      color: var(--muted); text-decoration: none; font-weight: 600; font-size: 13px;
+    }
+    .tabbar a[aria-current="page"] { color: var(--accent); }
+    .tab-badge {
+      position: absolute; top: 6px; left: calc(50% + 6px);
+      min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+      background: var(--late); color: var(--surface); font: 700 12px/19px var(--font); text-align: center;
+    }
 
-    @media (max-width: 520px){
-      .bottom-inner { grid-template-columns: 1fr; }
-      .bottom-actions { justify-content: space-between; }
+    /* ── Message éphémère (avec Annuler) ─────────────────────── */
+    .snackbar {
+      position: fixed; z-index: 20; left: 12px; right: 12px; margin: 0 auto; max-width: 520px;
+      bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);
+      display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 16px; border-radius: 14px;
+      background: var(--ink); color: var(--bg); box-shadow: var(--shadow);
+      transform: translateY(16px); opacity: 0; pointer-events: none;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+    .snackbar.show { transform: none; opacity: 1; pointer-events: auto; }
+    .snackbar span { flex: 1; font-size: 15px; }
+    .snackbar button { border: 0; background: none; color: inherit; font-weight: 700; font-size: 15px; padding: 8px 10px; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ── Feuilles (dialogues) ────────────────────────────────── */
+    dialog.sheet {
+      width: 100%; max-width: 560px; max-height: 92dvh;
+      margin: auto auto 0; padding: 0; border: 0; border-radius: 22px 22px 0 0;
+      background: var(--surface); color: var(--ink); box-shadow: var(--shadow); overflow: auto;
+      overscroll-behavior: contain;
+    }
+    dialog.sheet[open] { animation: sheet-in .24s cubic-bezier(.2,.8,.2,1); }
+    dialog.sheet::backdrop { background: rgba(10, 16, 24, .45); }
+    @keyframes sheet-in { from { transform: translateY(28px); opacity: .4; } }
+    @media (min-width: 640px) {
+      dialog.sheet { margin: auto; border-radius: 22px; }
+    }
+    .sheet-body { padding: 8px 20px calc(env(safe-area-inset-bottom) + 18px); }
+    .sheet-grip { width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 6px; }
+    .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-top: 6px; }
+    .sheet-head h2 { margin: 6px 0 0; font: 700 24px/1.15 var(--font); overflow-wrap: anywhere; }
+    .sheet-note { margin: 8px 0 0; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .sheet-foot { display: flex; gap: 10px; margin-top: 22px; }
+    .sheet-foot .btn { flex: 1; }
+    .sheet-foot .btn.ghost { flex: 0 0 auto; padding: 0 10px; }
+
+    .field { display: grid; gap: 7px; margin-top: 18px; font-weight: 600; font-size: 15px; }
+    .field .hint { font-weight: 400; color: var(--muted); font-size: 14px; }
+    .field-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .count { font-weight: 400; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+    input[type="text"], input[type="number"], input[type="date"], input[type="datetime-local"], input[type="url"], select, textarea {
+      width: 100%; padding: 12px; border: 1.5px solid var(--line); border-radius: 11px;
+      background: var(--surface-2); color: var(--ink); font-size: 16px; font-weight: 400;
+      -webkit-appearance: none; appearance: none; min-height: 48px;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B6876' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center; background-size: 20px; padding-right: 36px;
+    }
+    textarea { resize: vertical; min-height: 76px; line-height: 1.4; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .inline-num { display: flex; align-items: center; gap: 10px; }
+    .inline-num input { width: 110px; }
+    .inline-num span { font-weight: 400; color: var(--muted); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 15px; min-height: 40px;
+    }
+    .chip[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--accent) 13%, var(--surface)); border-color: var(--accent); color: var(--accent);
+    }
+
+    .preview {
+      margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2);
+      font-size: 15px; color: var(--muted);
+    }
+    .preview strong { color: var(--ink); font-weight: 600; }
+
+    .facts { margin: 18px 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+    .facts div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+    .facts dt { color: var(--muted); }
+    .facts dd { margin: 0; font-weight: 600; text-align: right; }
+    .facts dd.late { color: var(--late); }
+    .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .sheet-big-action { margin-top: 20px; min-height: 54px; font-size: 17px; }
+
+    /* ── Journal ─────────────────────────────────────────────── */
+    .filters { padding: 8px 14px 0; display: grid; gap: 10px; }
+    .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .filter-row label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); font-weight: 600; }
+    .entry {
+      display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 12px;
+      width: 100%; padding: 12px 14px; border: 0; background: none; text-align: left;
+    }
+    .entry:active { background: var(--surface-2); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+    .entry[data-kind="alert"] .dot { background: var(--late); }
+    .entry[data-kind="postpone"] .dot { background: var(--soon); }
+    .entry-text { display: grid; min-width: 0; }
+    .entry-title { font-weight: 600; overflow-wrap: anywhere; }
+    .entry-detail { font-size: 14px; color: var(--muted); }
+    .entry time { display: grid; font-size: 14px; color: var(--muted); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .entry time b { font-weight: 600; color: var(--ink); }
+    .more { display: block; margin: 14px auto 0; }
+
+    /* ── Réglages ────────────────────────────────────────────── */
+    .panel { margin: 0 12px; padding: 4px 16px 16px; background: var(--surface); border-radius: 16px; }
+    .panel p { margin: 12px 0 0; }
+    .panel .small { font-size: 14px; color: var(--muted); }
+    .panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .panel-actions .btn { flex: 1 1 140px; }
+    .status-list { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+    .status-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+    .status-list b { font-weight: 600; text-align: right; }
+    .status-list b.on { color: var(--ok); }
+    .status-list b.off { color: var(--muted); font-weight: 400; }
+    .row-field { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; font-weight: 600; }
+    .row-field select { width: auto; min-width: 110px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
-<header>
-  <div class="toolbar">
-    <button class="primary" id="btnAdd">+ Ajouter</button>
-    <button id="btnHistory">Journal</button>
-    <span class="pill" id="stats">—</span>
-    <span class="pill" id="pendingInfo">0 sélectionné(s)</span>
-    <div class="save-btn-wrap" style="margin-left:auto;">
-      <div class="save-toast" id="saveToast">✅ Enregistré !</div>
-      <button class="btn-save-header" id="btnSaveChecks" title="Enregistrer (Fait)" disabled>💾</button>
-    </div>
-  </div>
-</header>
 
-<main>
-  <div id="dueBanner" class="due-banner hidden" role="alert"></div>
-  <div class="list" id="list"></div>
-</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-8 8"/><path d="M8.6 12.2l2.4 2.4 4.6-4.8"/></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.8v4.6l3 1.8"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+</svg>
 
-<div class="bottom-bar">
-  <div class="bottom-inner">
-    <div></div>
-    <div class="bottom-actions">
-      <button class="icon-btn" id="btnExport" title="Export JSON"><span class="icon">⬇️</span></button>
-      <button class="icon-btn" id="btnImport" title="Import JSON"><span class="icon">⬆️</span></button>
-      <button class="icon-btn" id="btnClearChecks" title="Réinitialiser sélection"><span class="icon">🧹</span></button>
+<div class="app">
+  <main>
+    <!-- ═════════════ Tâches ═════════════ -->
+    <section id="view-taches" class="view" aria-labelledby="headline">
+      <header class="top">
+        <div class="top-row"><span class="app-name">Entretien</span><span id="todayLabel"></span></div>
+        <h1 class="headline" id="headline">&nbsp;</h1>
+        <p class="subline" id="subline"></p>
+        <label class="search hidden" id="searchWrap">
+          <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+          <span class="sr">Rechercher</span>
+          <input type="search" id="search" placeholder="Rechercher une tâche" autocomplete="off" enterkeyhint="search" />
+        </label>
+      </header>
+      <div id="storageWarn" class="notice hidden" role="alert"></div>
+      <div id="taskSections"></div>
+      <button class="fab" id="btnAdd" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter</button>
+    </section>
+
+    <!-- ═════════════ Journal ═════════════ -->
+    <section id="view-journal" class="view" aria-labelledby="journalTitle" hidden>
+      <header class="top">
+        <div class="top-row"><span class="app-name">Entretien</span></div>
+        <h1 class="headline" id="journalTitle">Journal</h1>
+        <p class="subline" id="journalCount"></p>
+      </header>
+      <div class="filters">
+        <div class="chips" role="group" aria-label="Types d'entrées">
+          <button type="button" class="chip" data-type="done" aria-pressed="true">Fait</button>
+          <button type="button" class="chip" data-type="alert" aria-pressed="true">Échéances</button>
+          <button type="button" class="chip" data-type="postpone" aria-pressed="true">Reports</button>
+        </div>
+        <div class="filter-row">
+          <select id="jItem" aria-label="Tâche"><option value="">Toutes les tâches</option></select>
+          <select id="jPeriod" aria-label="Période">
+            <option value="all">Toute la période</option>
+            <option value="30">30 derniers jours</option>
+            <option value="90">3 derniers mois</option>
+            <option value="365">12 derniers mois</option>
+            <option value="custom">Choisir les dates</option>
+          </select>
+        </div>
+        <div class="filter-row hidden" id="jCustom">
+          <label>Du<input type="date" id="jFrom" /></label>
+          <label>Au<input type="date" id="jTo" /></label>
+        </div>
+      </div>
+      <div id="journalList"></div>
+    </section>
+
+    <!-- ═════════════ Réglages ═════════════ -->
+    <section id="view-reglages" class="view" aria-labelledby="settingsTitle" hidden>
+      <header class="top">
+        <div class="top-row"><span class="app-name">Entretien</span></div>
+        <h1 class="headline" id="settingsTitle">Réglages</h1>
+      </header>
+
+      <h2 class="section-title">Rappels</h2>
+      <div class="panel">
+        <p id="notifStatus"></p>
+        <div class="panel-actions">
+          <button type="button" class="btn primary" id="btnNotif" hidden>Activer les notifications</button>
+          <button type="button" class="btn" id="btnNotifTest" hidden>Envoyer un test</button>
+        </div>
+        <label class="row-field" for="sHour">Heure du rappel <select id="sHour"></select></label>
+        <ul class="status-list" id="notifChecklist"></ul>
+      </div>
+
+      <h2 class="section-title">Serveur de rappels (facultatif)</h2>
+      <div class="panel">
+        <p class="small">Pour recevoir le rappel même quand l'app est fermée, surtout sur iPhone. Gratuit avec Cloudflare : suis le guide du dossier <em>serveur-rappels</em>.</p>
+        <label class="field">Adresse du serveur
+          <input type="url" id="sPushUrl" placeholder="https://entretien-rappels.nom.workers.dev" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </label>
+        <p class="small" id="pushStatus"></p>
+        <div class="panel-actions">
+          <button type="button" class="btn primary" id="btnPushConnect">Connecter</button>
+          <button type="button" class="btn" id="btnPushTest" hidden>Tester</button>
+          <button type="button" class="btn" id="btnPushOff" hidden>Déconnecter</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">Sauvegarde</h2>
+      <div class="panel">
+        <p id="backupStatus"></p>
+        <div class="panel-actions">
+          <button type="button" class="btn primary" id="btnExport">Exporter</button>
+          <button type="button" class="btn" id="btnImport">Importer</button>
+        </div>
+        <input id="fileInput" type="file" accept="application/json,.json" hidden />
+      </div>
+
+      <h2 class="section-title">Application</h2>
+      <div class="panel">
+        <p id="installStatus"></p>
+        <div class="panel-actions"><button type="button" class="btn primary" id="btnInstall" hidden>Installer l'app</button></div>
+        <p class="small" id="appInfo"></p>
+      </div>
+
+      <h2 class="section-title">Effacer</h2>
+      <div class="panel">
+        <p class="small">Vide tout le journal. Les tâches et leurs prochaines échéances sont conservées.</p>
+        <div class="panel-actions"><button type="button" class="btn danger" id="btnClearJournal">Vider le journal</button></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Sections">
+    <div class="tabbar-inner">
+      <a href="#taches" data-view="taches"><svg class="i" aria-hidden="true"><use href="#i-tasks"/></svg><span>Tâches</span><b class="tab-badge" id="tabBadge" hidden></b></a>
+      <a href="#journal" data-view="journal"><svg class="i" aria-hidden="true"><use href="#i-journal"/></svg><span>Journal</span></a>
+      <a href="#reglages" data-view="reglages"><svg class="i" aria-hidden="true"><use href="#i-settings"/></svg><span>Réglages</span></a>
     </div>
+  </nav>
+
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite">
+    <span id="snackText"></span><button type="button" id="snackAction" hidden>Annuler</button>
   </div>
-  <input id="fileInput" type="file" accept="application/json,.json" class="hidden" />
 </div>
 
-<dialog id="dlgEdit">
-  <div class="modal-head">
-    <strong id="dlgTitle">Ajouter</strong>
-    <button id="btnCloseEdit" aria-label="Fermer">✕</button>
-  </div>
-  <div class="modal-body">
-    <label>
-      Description <span class="count" id="descCount">0/50</span>
-      <input id="fDesc" maxlength="50" placeholder="Ex: Changer filtre fournaise" />
-    </label>
-
-    <label>
-      Nombre d'itérations (Fait)
-      <input id="fIter" type="number" disabled value="0" />
-    </label>
-
-    <label>
-      Dernier entretien
-      <input id="fDernier" type="date" disabled />
-    </label>
-
-    <label>Date de début
-      <input id="fStart" type="date" />
-    </label>
-
-    <label>Intervalle (jours)
-      <input id="fInt" type="number" min="1" step="1" placeholder="Ex: 90" />
-    </label>
-  </div>
-  <div class="modal-foot">
-    <button id="btnDelete" class="danger hidden">Supprimer</button>
-    <button id="btnCancel">Annuler</button>
-    <button id="btnSave" class="primary">Enregistrer l'item</button>
+<!-- ═════════════ Fiche d'une tâche ═════════════ -->
+<dialog class="sheet" id="dlgTask" aria-labelledby="taskTitle">
+  <div class="sheet-body">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <h2 id="taskTitle"></h2>
+      <button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="sheet-note" id="taskNote"></p>
+    <dl class="facts" id="taskFacts"></dl>
+    <button type="button" class="btn primary block sheet-big-action" id="taskDone"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Marquer comme fait</button>
+    <div class="actions-grid">
+      <button type="button" class="btn" id="taskDoneAt">Fait un autre jour</button>
+      <button type="button" class="btn" id="taskPostpone">Reporter</button>
+      <button type="button" class="btn" id="taskEdit">Modifier</button>
+      <button type="button" class="btn" id="taskHistory">Historique</button>
+    </div>
   </div>
 </dialog>
 
-<dialog id="dlgHistory">
-  <div class="modal-head">
-    <strong>Journal</strong>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <button id="btnHistFilter" title="Filtrer" style="position:relative;">🔍 Filtrer <span id="filterBadge" class="hidden" style="position:absolute;top:-4px;right:-4px;background:#111;color:#fff;border-radius:999px;font-size:10px;padding:1px 5px;"></span></button>
-      <button id="btnCloseHist" aria-label="Fermer">✕</button>
+<!-- ═════════════ Ajouter / modifier ═════════════ -->
+<dialog class="sheet" id="dlgEdit" aria-labelledby="editTitle">
+  <form class="sheet-body" id="editForm" novalidate>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <h2 id="editTitle">Nouvelle tâche</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="i"><use href="#i-close"/></svg></button>
     </div>
-  </div>
-  <div class="modal-body">
-    <div id="activeFilterSummary" class="hidden" style="font-size:12px;color:#555;margin-bottom:8px;padding:6px 10px;background:#f3f4f7;border-radius:8px;"></div>
-    <div id="viewGlobal" style="display:grid; gap:10px;"></div>
-    <div class="small" style="margin-top:12px;">
-      Astuce : Export/Import JSON te permet de sauvegarder ou restaurer tes données.
+
+    <label class="field">
+      <span class="field-top">Tâche <span class="count" id="descCount">0/50</span></span>
+      <input type="text" id="fDesc" maxlength="50" placeholder="Ex. : Changer le filtre de la fournaise" autocomplete="off" enterkeyhint="next" />
+    </label>
+
+    <div class="field" role="group" aria-labelledby="freqLabel">
+      <span id="freqLabel">Fréquence</span>
+      <div class="chips" id="freqChips">
+        <button type="button" class="chip" data-days="7">Chaque semaine</button>
+        <button type="button" class="chip" data-days="30">Aux 30 jours</button>
+        <button type="button" class="chip" data-days="90">Aux 3 mois</button>
+        <button type="button" class="chip" data-days="182">Aux 6 mois</button>
+        <button type="button" class="chip" data-days="365">Chaque année</button>
+      </div>
+      <div class="inline-num"><input type="number" id="fInt" min="1" step="1" inputmode="numeric" aria-label="Intervalle en jours" /><span>jours entre chaque fois</span></div>
     </div>
-  </div>
-  <div class="modal-foot">
-    <button id="btnClearHist" class="danger">Vider le journal</button>
-    <button id="btnCloseHist2" class="primary">OK</button>
-  </div>
+
+    <label class="field" id="fStartWrap">
+      Dernière fois fait
+      <span class="hint">Ou la date à partir de laquelle compter.</span>
+      <input type="date" id="fStart" />
+    </label>
+
+    <label class="field">
+      <span class="field-top">Note <span class="count">facultatif</span></span>
+      <textarea id="fNote" maxlength="200" rows="2" placeholder="Ex. : filtre 16x25x1, acheté chez…"></textarea>
+    </label>
+
+    <p class="preview" id="editPreview"></p>
+
+    <div class="sheet-foot">
+      <button type="button" class="btn ghost danger" id="btnDelete" hidden>Supprimer</button>
+      <button type="button" class="btn" data-close>Annuler</button>
+      <button type="submit" class="btn primary" id="btnSave">Enregistrer</button>
+    </div>
+  </form>
 </dialog>
 
-<dialog id="dlgHistFilter">
-  <div class="modal-head">
-    <strong>🔍 Filtrer le journal</strong>
-    <button id="btnCloseHistFilter" aria-label="Fermer">✕</button>
-  </div>
-  <div class="modal-body">
-    <label>Tâche
-      <select id="fFilterItem">
-        <option value="">— Toutes les tâches —</option>
-      </select>
-    </label>
-    <label>Date de début
-      <input type="date" id="fFilterDateFrom" />
-    </label>
-    <label>Date de fin
-      <input type="date" id="fFilterDateTo" />
-    </label>
-    <label style="margin-top:14px;font-size:12px;color:#333;font-weight:900;display:block;">Types d'événements</label>
-    <div style="display:grid;gap:8px;margin-top:6px;">
-      <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:13px;">
-        <input type="checkbox" id="fFilterDone" checked style="width:18px;height:18px;" /> ✅ Fait
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:13px;">
-        <input type="checkbox" id="fFilterAlert" checked style="width:18px;height:18px;" /> 🚨 Exécuté avec retard
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:13px;">
-        <input type="checkbox" id="fFilterPostpone" checked style="width:18px;height:18px;" /> ⏩ Reporté
-      </label>
+<!-- ═════════════ Reporter ═════════════ -->
+<dialog class="sheet" id="dlgPostpone" aria-labelledby="postponeTitle">
+  <form class="sheet-body" id="postponeForm" novalidate>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <h2 id="postponeTitle">Reporter</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="i"><use href="#i-close"/></svg></button>
     </div>
-  </div>
-  <div class="modal-foot">
-    <button id="btnResetFilter">Réinitialiser</button>
-    <button id="btnApplyFilter" class="primary">Appliquer</button>
-  </div>
+    <p class="sheet-note" id="postponeName"></p>
+    <div class="field">
+      De combien de jours ?
+      <div class="chips" id="postponeChips">
+        <button type="button" class="chip" data-days="1">1 jour</button>
+        <button type="button" class="chip" data-days="3">3 jours</button>
+        <button type="button" class="chip" data-days="7">1 semaine</button>
+        <button type="button" class="chip" data-days="14">2 semaines</button>
+        <button type="button" class="chip" data-days="30">1 mois</button>
+      </div>
+      <div class="inline-num"><input type="number" id="postponeDays" min="1" step="1" inputmode="numeric" aria-label="Nombre de jours" /><span>jours</span></div>
+    </div>
+    <p class="preview" id="postponePreview"></p>
+    <div class="sheet-foot">
+      <button type="button" class="btn" data-close>Annuler</button>
+      <button type="submit" class="btn primary">Reporter</button>
+    </div>
+  </form>
 </dialog>
 
-<dialog id="dlgEditHist">
-  <div class="modal-head">
-    <strong>Modifier l'entrée</strong>
-    <button id="btnCloseEditHist" aria-label="Fermer">✕</button>
-  </div>
-  <div class="modal-body">
-    <label style="display:block; margin-bottom:8px; font-weight:700;">Date / heure</label>
-    <input type="datetime-local" id="ehDate" style="width:100%; box-sizing:border-box;" />
-
-    <div id="ehDueWrap" style="margin-top:12px; display:none;">
-      <label style="display:block; margin-bottom:8px; font-weight:700;">Date d'échéance (dû depuis X jours)</label>
-      <input type="date" id="ehDueDate" style="width:100%; box-sizing:border-box;" />
-      <div id="ehDuePreview" style="margin-top:4px; font-size:12px; color:#555;"></div>
+<!-- ═════════════ Fait un autre jour ═════════════ -->
+<dialog class="sheet" id="dlgDoneAt" aria-labelledby="doneAtTitle">
+  <form class="sheet-body" id="doneAtForm" novalidate>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <h2 id="doneAtTitle">Fait un autre jour</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="i"><use href="#i-close"/></svg></button>
     </div>
-
-    <div id="ehDescWrap" style="margin-top:12px;">
-      <label style="display:block; margin-bottom:8px; font-weight:700;">Description de l'item</label>
-      <input type="text" id="ehDesc" style="width:100%; box-sizing:border-box;" />
-    </div>
-  </div>
-  <div class="modal-foot">
-    <button id="btnCancelEditHist">Annuler</button>
-    <button id="btnSaveEditHist" class="primary">Enregistrer</button>
-  </div>
-</dialog>
-
-<dialog id="dlgPostpone">
-  <div class="modal-head">
-    <strong>⏩ Reporter la tâche</strong>
-    <button id="btnClosePostpone" aria-label="Fermer">✕</button>
-  </div>
-  <div class="modal-body">
-    <div id="postponeItemName" style="font-weight:900; margin-bottom:10px;"></div>
-    <label>Reporter de combien de jours ?
-      <input id="postponeDays" type="number" min="1" step="1" value="7" placeholder="Ex: 7" />
+    <p class="sheet-note" id="doneAtName"></p>
+    <label class="field">Date
+      <input type="date" id="doneAtDate" />
     </label>
-    <div id="postponePreview" style="margin-top:8px; font-size:12px; color:#555;"></div>
-  </div>
-  <div class="modal-foot">
-    <button id="btnCancelPostpone">Annuler</button>
-    <button id="btnConfirmPostpone" class="primary">Confirmer le report</button>
-  </div>
+    <p class="preview" id="doneAtPreview"></p>
+    <div class="sheet-foot">
+      <button type="button" class="btn" data-close>Annuler</button>
+      <button type="submit" class="btn primary">Marquer comme fait</button>
+    </div>
+  </form>
 </dialog>
 
-<script>
-(() => {
-  const pad2 = n => String(n).padStart(2, "0");
-  const toYMD = (d) => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
-  const fromYMD = (s) => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d, 0,0,0,0); };
-  const startOfToday = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
-  const daysBetween = (a, b) => Math.floor((b.getTime() - a.getTime()) / 86400000);
-  const addDays = (d, n) => new Date(d.getTime() + n * 86400000);
-  const fmtDT = (ts) => new Date(ts).toLocaleString("fr-CA", { year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
-  const escapeHtml = (s) => s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[c]));
-
-  const DB_NAME = "EntretienDB";
-  const DB_VER  = 2;
-  let db;
-
-  function openDB() {
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, DB_VER);
-      req.onupgradeneeded = (e) => {
-        const db = req.result;
-        const oldVer = e.oldVersion;
-
-        if (oldVer < 1) {
-          const items = db.createObjectStore("items", { keyPath: "id" });
-          items.createIndex("by_desc", "description", { unique: false });
-
-          const checks = db.createObjectStore("checks", { keyPath: "id" });
-          checks.createIndex("by_item", "itemId", { unique: false });
-          checks.createIndex("by_ts", "dateCheck", { unique: false });
-
-          const alerts = db.createObjectStore("alerts", { keyPath: "id" });
-          alerts.createIndex("by_item", "itemId", { unique: false });
-          alerts.createIndex("by_dueKey", "dueKey", { unique: false });
-          alerts.createIndex("by_ts", "dateAlert", { unique: false });
-
-          const meta = db.createObjectStore("meta", { keyPath: "key" });
-          meta.put({ key: "seed", value: 1 });
-        }
-
-        if (oldVer < 2) {
-          const postpones = db.createObjectStore("postpones", { keyPath: "id" });
-          postpones.createIndex("by_item", "itemId", { unique: false });
-          postpones.createIndex("by_ts", "datePostpone", { unique: false });
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  function tx(storeNames, mode="readonly") {
-    const t = db.transaction(storeNames, mode);
-    return { t, stores: Object.fromEntries(storeNames.map(n => [n, t.objectStore(n)])) };
-  }
-
-  async function nextId() {
-    const { t, stores } = tx(["meta"], "readwrite");
-    return await new Promise((resolve, reject) => {
-      const get = stores.meta.get("seed");
-      get.onsuccess = () => {
-        const seed = get.result?.value ?? 1;
-        stores.meta.put({ key: "seed", value: seed + 1 });
-        t.oncomplete = () => resolve(seed);
-      };
-      get.onerror = () => reject(get.error);
-    });
-  }
-
-  function getAll(storeName, indexName=null, query=null) {
-    return new Promise((resolve, reject) => {
-      const { stores } = tx([storeName], "readonly");
-      const source = indexName ? stores[storeName].index(indexName) : stores[storeName];
-      const req = query ? source.getAll(query) : source.getAll();
-      req.onsuccess = () => resolve(req.result || []);
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  function put(storeName, value) {
-    return new Promise((resolve, reject) => {
-      const { t, stores } = tx([storeName], "readwrite");
-      stores[storeName].put(value);
-      t.oncomplete = () => resolve();
-      t.onerror = () => reject(t.error);
-    });
-  }
-
-  async function deleteItemCascade(itemId) {
-    const checks = await getAll("checks", "by_item", itemId);
-    const alerts = await getAll("alerts", "by_item", itemId);
-    const postpones = await getAll("postpones", "by_item", itemId);
-
-    const { t, stores } = tx(["items","checks","alerts","postpones"], "readwrite");
-    stores.items.delete(itemId);
-    checks.forEach(c => stores.checks.delete(c.id));
-    alerts.forEach(a => stores.alerts.delete(a.id));
-    postpones.forEach(p => stores.postpones.delete(p.id));
-
-    return await new Promise((resolve, reject) => {
-      t.oncomplete = () => resolve();
-      t.onerror = () => reject(t.error);
-    });
-  }
-
-  async function deleteChecksForItem(itemId) {
-    const list = await getAll("checks", "by_item", itemId);
-    if (!list.length) return;
-    const { t, stores } = tx(["checks"], "readwrite");
-    list.forEach(c => stores.checks.delete(c.id));
-    return await new Promise((resolve, reject) => {
-      t.oncomplete = resolve;
-      t.onerror = () => reject(t.error);
-    });
-  }
-
-  async function clearAllData() {
-    const { t, stores } = tx(["items","checks","alerts","postpones"], "readwrite");
-    stores.items.clear();
-    stores.checks.clear();
-    stores.alerts.clear();
-    stores.postpones.clear();
-    return await new Promise((resolve, reject) => {
-      t.oncomplete = resolve;
-      t.onerror = () => reject(t.error);
-    });
-  }
-
-  async function lastCheckTs(itemId) {
-    const list = await getAll("checks", "by_item", itemId);
-    if (!list.length) return null;
-    list.sort((a,b)=>b.dateCheck - a.dateCheck);
-    return list[0].dateCheck;
-  }
-
-  async function computeStatus(item) {
-    const today = startOfToday();
-    const last = await lastCheckTs(item.id);
-
-    const refDate = last ? new Date(last) : fromYMD(item.dateDebut);
-    refDate.setHours(0,0,0,0);
-
-    const dueDate = addDays(refDate, Number(item.intervalJours) + Number(item.postponedDays || 0));
-    dueDate.setHours(0,0,0,0);
-
-    const daysDue = Math.max(0, daysBetween(dueDate, today));
-    const isDue = today.getTime() >= dueDate.getTime();
-
-    return {
-      lastTs: last,
-      refYMD: toYMD(refDate),
-      dueDate,
-      isDue,
-      daysDue
-    };
-  }
-
-  async function ensureAlertLogged(item, status) {
-    if (!status.isDue) return;
-    const dueYMD = toYMD(status.dueDate);
-    const dueKey = `${item.id}|${dueYMD}`;
-    const all = await getAll("alerts");
-    if (all.some(a => a.dueKey === dueKey)) return;
-
-    const id = await nextId();
-    await put("alerts", { id, itemId: item.id, dueKey, dueDateYMD: dueYMD, dateAlert: Date.now() });
-  }
-
-  let toastTimer = null;
-  const saveToast = document.querySelector("#saveToast");
-
-  function showSaveToast() {
-    if (toastTimer) clearTimeout(toastTimer);
-    saveToast.classList.add("visible");
-    toastTimer = setTimeout(() => {
-      saveToast.classList.remove("visible");
-      toastTimer = null;
-    }, 3000);
-  }
-
-  const elList = document.querySelector("#list");
-  const elStats = document.querySelector("#stats");
-  const dueBanner = document.querySelector("#dueBanner");
-
-  const pendingInfo = document.querySelector("#pendingInfo");
-  const btnSaveChecks = document.querySelector("#btnSaveChecks");
-  const btnClearChecks = document.querySelector("#btnClearChecks");
-
-  const btnExport = document.querySelector("#btnExport");
-  const btnImport = document.querySelector("#btnImport");
-  const fileInput = document.querySelector("#fileInput");
-
-  const dlgEdit = document.querySelector("#dlgEdit");
-  const dlgTitle = document.querySelector("#dlgTitle");
-  const fDesc = document.querySelector("#fDesc");
-  const fIter = document.querySelector("#fIter");
-  const fDernier = document.querySelector("#fDernier");
-  const fStart = document.querySelector("#fStart");
-  const fInt = document.querySelector("#fInt");
-  const descCount = document.querySelector("#descCount");
-  const btnDelete = document.querySelector("#btnDelete");
-
-  const dlgHistory = document.querySelector("#dlgHistory");
-  const viewGlobal = document.querySelector("#viewGlobal");
-
-  let selectedRowIndex = -1;
-  let currentRows = [];
-  let editingId = null;
-
-  const pending = new Set();
-
-  function setDescCount() { descCount.textContent = `${fDesc.value.length}/50`; }
-  fDesc.addEventListener("input", setDescCount);
-
-  async function openEdit(item=null) {
-    editingId = item ? item.id : null;
-    dlgTitle.textContent = item ? "Modifier" : "Ajouter";
-    fDesc.value = item ? item.description : "";
-    fStart.value = item ? item.dateDebut : toYMD(startOfToday());
-    fInt.value = item ? item.intervalJours : "30";
-    setDescCount();
-    btnDelete.classList.toggle("hidden", !item);
-
-    if (!item) {
-      fIter.value = 0;
-      fDernier.value = fStart.value;
-    } else {
-      const checks = await getAll("checks", "by_item", item.id);
-      fIter.value = checks.length;
-
-      const last = await lastCheckTs(item.id);
-      fDernier.value = last ? toYMD(new Date(last)) : item.dateDebut;
-    }
-
-    dlgEdit.showModal();
-    setTimeout(()=>fDesc.focus(), 50);
-  }
-
-  function closeEdit() { dlgEdit.close(); }
-
-  async function saveEdit() {
-    const description = fDesc.value.trim();
-    if (!description) return alert("Description requise.");
-    if (description.length > 50) return alert("Max 50 caractères.");
-
-    const dateDebut = fStart.value;
-    if (!dateDebut) return alert("Date de début requise.");
-
-    const intervalJours = Number(fInt.value);
-    if (!Number.isFinite(intervalJours) || intervalJours < 1) return alert("Intervalle (jours) doit être >= 1.");
-
-    if (editingId == null) {
-      const id = await nextId();
-      await put("items", { id, description, dateDebut, intervalJours });
-    } else {
-      const old = (await getAll("items")).find(x => x.id === editingId);
-      const dateChanged = old && old.dateDebut !== dateDebut;
-      const intChanged  = old && Number(old.intervalJours) !== Number(intervalJours);
-
-      if (dateChanged || intChanged) {
-        const existingChecks = await getAll("checks", "by_item", editingId);
-        if (existingChecks.length > 0) {
-          const okReset = confirm(
-            "Tu as modifié la date de début et/ou l'intervalle.\n\n" +
-            "Veux-tu RÉINITIALISER le compteur (supprimer l'historique 'Fait')\n" +
-            "pour recalculer la prochaine date à partir de la nouvelle date de début ?"
-          );
-          if (okReset) {
-            await deleteChecksForItem(editingId);
-            fIter.value = 0;
-            fDernier.value = dateDebut;
-          }
-        }
-      }
-
-      await put("items", { id: editingId, description, dateDebut, intervalJours });
-    }
-
-    closeEdit();
-    await render();
-  }
-
-  async function doDelete() {
-    if (editingId == null) return;
-    const ok = confirm("Supprimer cet item (et son journal) ?");
-    if (!ok) return;
-    await deleteItemCascade(editingId);
-    pending.delete(editingId);
-    closeEdit();
-    await render();
-  }
-
-  function selectRow(i) {
-    selectedRowIndex = i;
-    [...elList.querySelectorAll(".row")].forEach((r, idx) => r.classList.toggle("selected", idx === i));
-  }
-
-  function updatePendingInfo() {
-    pendingInfo.textContent = `${pending.size} sélectionné(s)`;
-    btnSaveChecks.disabled = pending.size === 0;
-  }
-
-  async function savePendingChecks() {
-    if (pending.size === 0) return;
-
-    const now = Date.now();
-    for (const itemId of pending) {
-      const id = await nextId();
-      await put("checks", { id, itemId, dateCheck: now });
-      // Reset postpone when task is marked done
-      const items = await getAll("items");
-      const item = items.find(i => i.id === itemId);
-      if (item && item.postponedDays) {
-        item.postponedDays = 0;
-        await put("items", item);
-      }
-    }
-
-    pending.clear();
-    updatePendingInfo();
-    await render();
-    showSaveToast();
-  }
-
-  function renderDueBanner(dueRows) {
-    if (!dueRows.length) {
-      dueBanner.classList.add("hidden");
-      dueBanner.innerHTML = "";
-      return;
-    }
-
-    dueRows.sort((a,b)=>a.st.dueDate - b.st.dueDate);
-
-    const itemsHtml = dueRows.slice(0, 20).map(r => {
-      const dueYMD = toYMD(r.st.dueDate);
-      return `<li><strong>${escapeHtml(r.item.description)}</strong> - dû le <strong>${dueYMD}</strong> (retard: ${r.st.daysDue} j)</li>`;
-    }).join("");
-
-    const more = dueRows.length - Math.min(20, dueRows.length);
-    const moreHtml = more > 0 ? `<div class="small" style="margin-top:8px;">… et ${more} autre(s) élément(s) dû(s).</div>` : "";
-
-    dueBanner.innerHTML = `
-      <div class="t">⚠️ Entretien(s) dû(s) (${dueRows.length})</div>
-      <ul>${itemsHtml}</ul>
-      ${moreHtml}
-    `;
-    dueBanner.classList.remove("hidden");
-  }
-
-  const dlgPostpone = document.querySelector("#dlgPostpone");
-  const postponeDaysInput = document.querySelector("#postponeDays");
-  const postponePreview = document.querySelector("#postponePreview");
-  const postponeItemName = document.querySelector("#postponeItemName");
-
-  let postponingItem = null;
-  let postponingStatus = null;
-
-  function updatePostponePreview() {
-    const days = parseInt(postponeDaysInput.value, 10);
-    if (!postponingStatus || isNaN(days) || days < 1) { postponePreview.textContent = ""; return; }
-    const newDue = addDays(postponingStatus.dueDate, days);
-    postponePreview.textContent = `→ Nouvelle échéance : ${toYMD(newDue)}`;
-  }
-
-  function openPostpone(item, st) {
-    postponingItem = item;
-    postponingStatus = st;
-    postponeItemName.textContent = item.description;
-    postponeDaysInput.value = 7;
-    updatePostponePreview();
-    dlgPostpone.showModal();
-    setTimeout(() => postponeDaysInput.focus(), 50);
-  }
-
-  document.querySelector("#btnClosePostpone").addEventListener("click", () => dlgPostpone.close());
-  document.querySelector("#btnCancelPostpone").addEventListener("click", () => dlgPostpone.close());
-  postponeDaysInput.addEventListener("input", updatePostponePreview);
-
-  document.querySelector("#btnConfirmPostpone").addEventListener("click", async () => {
-    const days = parseInt(postponeDaysInput.value, 10);
-    if (isNaN(days) || days < 1) { alert("Veuillez entrer un nombre de jours valide (>= 1)."); return; }
-    const item = postponingItem;
-    const previousDueDateYMD = toYMD(postponingStatus.dueDate);
-    item.postponedDays = (item.postponedDays || 0) + days;
-    const newDueDateYMD = toYMD(addDays(postponingStatus.dueDate, days));
-    await put("items", item);
-    // Journaliser le report
-    const logId = await nextId();
-    await put("postpones", {
-      id: logId,
-      itemId: item.id,
-      datePostpone: Date.now(),
-      days,
-      previousDueDateYMD,
-      newDueDateYMD
-    });
-    dlgPostpone.close();
-    await render();
-  });
-
-  async function render() {
-    const items = await getAll("items");
-
-    const computed = [];
-    for (const it of items) {
-      const st = await computeStatus(it);
-      await ensureAlertLogged(it, st);
-      computed.push({ item: it, st });
-    }
-
-    computed.sort((a,b) => {
-      if (a.st.isDue !== b.st.isDue) return a.st.isDue ? -1 : 1;
-      return a.st.dueDate - b.st.dueDate;
-    });
-
-    currentRows = computed;
-
-    const dueRows = computed.filter(r => r.st.isDue);
-    renderDueBanner(dueRows);
-
-    elStats.textContent = `${computed.length} item(s) • ${dueRows.length} DU`;
-
-    elList.innerHTML = "";
-    computed.forEach(({item, st}, idx) => {
-      const today = startOfToday();
-      const daysRemaining = daysBetween(today, st.dueDate);
-      const remainLabel = st.isDue
-        ? `Retard de ${st.daysDue} jour(s)`
-        : daysRemaining === 0
-          ? `Aujourd'hui`
-          : `Il reste ${daysRemaining} jour(s)`;
-      const badge = st.isDue ? `<span class="status due">DU (${st.daysDue} j)</span>` : `<span class="status ok">OK</span>`;
-
-      const postponedLabel = item.postponedDays
-        ? `<span class="status" style="color:#7a4f00;border-color:#ffe0a0;background:#fffbf0;">⏩ +${item.postponedDays} j</span>`
-        : "";
-
-      const row = document.createElement("div");
-      row.className = "row";
-      row.tabIndex = 0;
-
-      row.innerHTML = `
-        <div class="chk-wrap">
-          <input type="checkbox" aria-label="Check fait" ${pending.has(item.id) ? "checked" : ""}/>
-        </div>
-        <div>
-          <div class="desc">${escapeHtml(item.description)}</div>
-          <div class="meta">
-            <div class="meta-line">
-              <span><span class="k">Dernier:</span> <span class="v">${st.refYMD}</span></span>
-              <span>•</span>
-              <span><span class="k">Intervalle:</span> <span class="v">${item.intervalJours}</span> <span class="k">jour(s)</span></span>
-              <span>•</span>
-              <span><span class="k v">${remainLabel}</span></span>
-            </div>
-          </div>
-        </div>
-        <div class="actions">
-          ${badge}
-          ${postponedLabel}
-          ${st.isDue ? `<button class="btn-postpone" title="Reporter">⏩</button>` : ""}
-          <button title="Modifier">✏️</button>
-          <button class="danger" title="Supprimer">🗑️</button>
-        </div>
-      `;
-
-      row.addEventListener("click", (e) => {
-        if (e.target && e.target.tagName === "INPUT") return;
-        selectRow(idx);
-      });
-
-      const chk = row.querySelector('input[type="checkbox"]');
-      chk.addEventListener("change", () => {
-        if (chk.checked) pending.add(item.id);
-        else pending.delete(item.id);
-        updatePendingInfo();
-      });
-
-      const btnPostpone = row.querySelector(".btn-postpone");
-      const actionBtns = row.querySelectorAll(".actions button:not(.btn-postpone)");
-      const btnEdit = actionBtns[0];
-      const btnDel  = actionBtns[1];
-
-      if (btnPostpone) {
-        btnPostpone.addEventListener("click", (e) => { e.stopPropagation(); openPostpone(item, st); });
-      }
-
-      btnEdit.addEventListener("click", (e) => { e.stopPropagation(); openEdit(item); });
-      btnDel.addEventListener("click", async (e) => {
-        e.stopPropagation();
-        const ok = confirm(`Supprimer (et journal) :\n\n${item.description} ?`);
-        if (!ok) return;
-        await deleteItemCascade(item.id);
-        pending.delete(item.id);
-        updatePendingInfo();
-        await render();
-      });
-
-      elList.appendChild(row);
-    });
-
-    if (computed.length === 0) selectedRowIndex = -1;
-    else if (selectedRowIndex >= computed.length) selectedRowIndex = computed.length - 1;
-    if (selectedRowIndex >= 0) selectRow(selectedRowIndex);
-
-    updatePendingInfo();
-  }
-
-  document.addEventListener("keydown", (e) => {
-    if (dlgEdit.open || dlgHistory.open) return;
-    const rows = [...elList.querySelectorAll(".row")];
-    if (!rows.length) return;
-
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      const i = Math.min(rows.length - 1, Math.max(0, selectedRowIndex + 1));
-      selectRow(i); rows[i].scrollIntoView({ block: "nearest" });
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      const i = Math.max(0, selectedRowIndex - 1);
-      selectRow(i); rows[i].scrollIntoView({ block: "nearest" });
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      const cur = currentRows[selectedRowIndex];
-      if (cur) openEdit(cur.item);
-    } else if (e.key === " ") {
-      e.preventDefault();
-      const row = rows[selectedRowIndex];
-      if (!row) return;
-      const chk = row.querySelector('input[type="checkbox"]');
-      chk.checked = !chk.checked;
-      chk.dispatchEvent(new Event("change"));
-    }
-  });
-
-  document.querySelector("#btnAdd").addEventListener("click", () => openEdit(null));
-  document.querySelector("#btnCloseEdit").addEventListener("click", closeEdit);
-  document.querySelector("#btnCancel").addEventListener("click", closeEdit);
-  document.querySelector("#btnSave").addEventListener("click", saveEdit);
-  document.querySelector("#btnDelete").addEventListener("click", doDelete);
-
-  btnSaveChecks.addEventListener("click", savePendingChecks);
-  btnClearChecks.addEventListener("click", () => { pending.clear(); updatePendingInfo(); render(); });
-
-  btnExport.addEventListener("click", exportJSON);
-  btnImport.addEventListener("click", () => fileInput.click());
-  fileInput.addEventListener("change", onImportFileChosen);
-
-  async function exportJSON() {
-    const items = await getAll("items");
-    const checks = await getAll("checks");
-    const alerts = await getAll("alerts");
-    const postpones = await getAll("postpones");
-
-    const payload = {
-      app: "Entretien",
-      schemaVersion: 2,
-      exportedAt: new Date().toISOString(),
-      data: { items, checks, alerts, postpones }
-    };
-
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `entretien-backup-${new Date().toISOString().slice(0,10)}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  async function onImportFileChosen() {
-    const file = fileInput.files?.[0];
-    fileInput.value = "";
-    if (!file) return;
-
-    const text = await file.text();
-    let json;
-    try { json = JSON.parse(text); }
-    catch { alert("Fichier JSON invalide."); return; }
-
-    if (!json || json.app !== "Entretien" || !json.data) {
-      alert("Ce JSON ne semble pas être un backup Entretien.");
-      return;
-    }
-
-    const items = json.data.items || [];
-    const checks = json.data.checks || [];
-    const alerts = json.data.alerts || [];
-    const postpones = json.data.postpones || [];
-
-    const ok = confirm(
-      `Importer backup ?\n\nItems: ${items.length}\nChecks: ${checks.length}\nAlertes: ${alerts.length}\nReports: ${postpones.length}\n\n` +
-      `⚠️ OK = REMPLACER toutes les données actuelles.`
-    );
-    if (!ok) return;
-
-    await clearAllData();
-    for (const it of items) await put("items", it);
-    for (const c of checks) await put("checks", c);
-    for (const a of alerts) await put("alerts", a);
-    for (const p of postpones) await put("postpones", p);
-
-    const maxId = Math.max(0, ...items.map(x => x.id||0), ...checks.map(x => x.id||0), ...alerts.map(x => x.id||0), ...postpones.map(x => x.id||0));
-    const { t, stores } = tx(["meta"], "readwrite");
-    stores.meta.put({ key: "seed", value: maxId + 1 });
-    await new Promise((resolve, reject) => { t.oncomplete = resolve; t.onerror = () => reject(t.error); });
-
-    pending.clear();
-    updatePendingInfo();
-    await render();
-    alert("Import terminé ✅");
-  }
-
-  document.querySelector("#btnHistory").addEventListener("click", openHistory);
-  document.querySelector("#btnCloseHist").addEventListener("click", () => dlgHistory.close());
-  document.querySelector("#btnCloseHist2").addEventListener("click", () => dlgHistory.close());
-
-  // ── Filter state ──────────────────────────────────────────
-  let histFilters = { itemId: "", dateFrom: "", dateTo: "", done: true, alert: true, postpone: true };
-
-  const dlgHistFilter = document.querySelector("#dlgHistFilter");
-  const fFilterItem     = document.querySelector("#fFilterItem");
-  const fFilterDateFrom = document.querySelector("#fFilterDateFrom");
-  const fFilterDateTo   = document.querySelector("#fFilterDateTo");
-  const fFilterDone     = document.querySelector("#fFilterDone");
-  const fFilterAlert    = document.querySelector("#fFilterAlert");
-  const fFilterPostpone = document.querySelector("#fFilterPostpone");
-  const filterBadge     = document.querySelector("#filterBadge");
-  const activeFilterSummary = document.querySelector("#activeFilterSummary");
-
-  document.querySelector("#btnHistFilter").addEventListener("click", async () => {
-    // Populate item select
-    const items = await getAll("items");
-    fFilterItem.innerHTML = `<option value="">— Toutes les tâches —</option>`;
-    items.sort((a,b)=>a.description.localeCompare(b.description,"fr")).forEach(it => {
-      const opt = document.createElement("option");
-      opt.value = String(it.id);
-      opt.textContent = it.description;
-      if (String(it.id) === histFilters.itemId) opt.selected = true;
-      fFilterItem.appendChild(opt);
-    });
-    // Restore current filter values
-    fFilterDateFrom.value = histFilters.dateFrom;
-    fFilterDateTo.value   = histFilters.dateTo;
-    fFilterDone.checked     = histFilters.done;
-    fFilterAlert.checked    = histFilters.alert;
-    fFilterPostpone.checked = histFilters.postpone;
-    dlgHistFilter.showModal();
-  });
-
-  document.querySelector("#btnCloseHistFilter").addEventListener("click", () => dlgHistFilter.close());
-
-  document.querySelector("#btnResetFilter").addEventListener("click", () => {
-    histFilters = { itemId: "", dateFrom: "", dateTo: "", done: true, alert: true, postpone: true };
-    dlgHistFilter.close();
-    renderHistoryGlobal();
-  });
-
-  document.querySelector("#btnApplyFilter").addEventListener("click", () => {
-    histFilters = {
-      itemId:   fFilterItem.value,
-      dateFrom: fFilterDateFrom.value,
-      dateTo:   fFilterDateTo.value,
-      done:     fFilterDone.checked,
-      alert:    fFilterAlert.checked,
-      postpone: fFilterPostpone.checked,
-    };
-    dlgHistFilter.close();
-    renderHistoryGlobal();
-  });
-
-  async function openHistory() {
-    await renderHistoryGlobal();
-    dlgHistory.showModal();
-  }
-
-  function applyFilters(events, byId) {
-    let filtered = events;
-    if (histFilters.itemId) filtered = filtered.filter(e => String(e.itemId) === histFilters.itemId);
-    if (histFilters.dateFrom) {
-      const from = new Date(histFilters.dateFrom).getTime();
-      filtered = filtered.filter(e => e.ts >= from);
-    }
-    if (histFilters.dateTo) {
-      const to = new Date(histFilters.dateTo + "T23:59:59").getTime();
-      filtered = filtered.filter(e => e.ts <= to);
-    }
-    if (!histFilters.done)     filtered = filtered.filter(e => e.type !== "done");
-    if (!histFilters.alert)    filtered = filtered.filter(e => e.type !== "alert");
-    if (!histFilters.postpone) filtered = filtered.filter(e => e.type !== "postpone");
-    return filtered;
-  }
-
-  function updateFilterBadge(count) {
-    const active = histFilters.itemId || histFilters.dateFrom || histFilters.dateTo
-      || !histFilters.done || !histFilters.alert || !histFilters.postpone;
-    filterBadge.textContent = active ? "●" : "";
-    filterBadge.classList.toggle("hidden", !active);
-
-    if (active) {
-      const parts = [];
-      if (histFilters.itemId) parts.push(`Tâche filtrée`);
-      if (histFilters.dateFrom) parts.push(`Depuis ${histFilters.dateFrom}`);
-      if (histFilters.dateTo)   parts.push(`Jusqu'au ${histFilters.dateTo}`);
-      const types = [histFilters.done && "Fait", histFilters.alert && "Retard", histFilters.postpone && "Report"].filter(Boolean);
-      if (types.length < 3) parts.push(`Types: ${types.join(", ")}`);
-      activeFilterSummary.textContent = `Filtres actifs — ${parts.join(" • ")} • ${count} résultat(s)`;
-      activeFilterSummary.classList.remove("hidden");
-    } else {
-      activeFilterSummary.classList.add("hidden");
-    }
-  }
-
-  async function renderHistoryGlobal() {
-    const items = await getAll("items");
-    const byId = Object.fromEntries(items.map(i => [i.id, i.description]));
-
-    const checks = await getAll("checks");
-    const alerts = await getAll("alerts");
-    const postpones = await getAll("postpones");
-
-    const events = [];
-    checks.forEach(c => events.push({ type:"done", ts:c.dateCheck, itemId:c.itemId }));
-    alerts.forEach(a => {
-      const dueDate = fromYMD(a.dueDateYMD);
-      const alertDay = new Date(a.dateAlert); alertDay.setHours(0,0,0,0);
-      const daysDue = Math.max(0, daysBetween(dueDate, alertDay));
-      events.push({ type:"alert", ts:a.dateAlert, itemId:a.itemId, extra:{ dueDateYMD:a.dueDateYMD, daysDue } });
-    });
-    postpones.forEach(p => events.push({ type:"postpone", ts:p.datePostpone, itemId:p.itemId, extra:{ days:p.days, previousDueDateYMD:p.previousDueDateYMD, newDueDateYMD:p.newDueDateYMD } }));
-    events.sort((a,b)=>b.ts - a.ts);
-
-    const filtered = applyFilters(events, byId);
-    updateFilterBadge(filtered.length);
-
-    viewGlobal.innerHTML = filtered.length ? "" : `<div class="hist-item">Aucun résultat.</div>`;
-    for (const ev of filtered.slice(0, 300)) {
-      const desc = byId[ev.itemId] ?? `#${ev.itemId}`;
-      const box = document.createElement("div");
-      box.className = "hist-item";
-      if (ev.type === "done") {
-        box.innerHTML = `<div class="t">✅ Fait - ${escapeHtml(desc)}</div><div class="s">${fmtDT(ev.ts)}</div>`;
-      } else if (ev.type === "alert") {
-        box.innerHTML = `<div class="t">🚨 Alerte - ${escapeHtml(desc)} - dû depuis ${ev.extra.daysDue} j</div>
-           <div class="s">${fmtDT(ev.ts)} • Échéance: ${ev.extra.dueDateYMD}</div>`;
-      } else {
-        box.innerHTML = `<div class="t">⏩ Report - ${escapeHtml(desc)} - +${ev.extra.days} jour(s)</div>
-           <div class="s">${fmtDT(ev.ts)} • Avant: ${ev.extra.previousDueDateYMD} → Après: ${ev.extra.newDueDateYMD}</div>`;
-      }
-      if (ev.type !== "postpone") {
-        const actions = document.createElement("div");
-        actions.className = "hist-actions";
-        const btnEdit = document.createElement("button");
-        btnEdit.className = "btn-edit-hist";
-        btnEdit.textContent = "✏️ Modifier";
-        btnEdit.addEventListener("click", () => editHistEntry(ev));
-        const btnDel = document.createElement("button");
-        btnDel.className = "btn-del-hist";
-        btnDel.textContent = "🗑 Supprimer";
-        btnDel.addEventListener("click", () => deleteHistEntry(ev));
-        actions.appendChild(btnEdit);
-        actions.appendChild(btnDel);
-        box.appendChild(actions);
-      }
-      viewGlobal.appendChild(box);
-    }
-  }
-
-  async function findRecordByEvent(ev) {
-    const store = ev.type === "done" ? "checks" : "alerts";
-    const tsField = ev.type === "done" ? "dateCheck" : "dateAlert";
-    const all = await getAll(store, "by_item", ev.itemId);
-    return { store, tsField, record: all.find(r => r[tsField] === ev.ts) };
-  }
-
-  async function deleteHistEntry(ev) {
-    const { store, record } = await findRecordByEvent(ev);
-    if (!record) { alert("Entrée introuvable."); return; }
-    const label = ev.type === "done" ? "Fait" : "Alerte";
-    const histWasOpen = dlgHistory.open;
-    if (histWasOpen) dlgHistory.close();
-    if (!confirm(`Supprimer cette entrée du journal ?\n\n${label} - ${fmtDT(ev.ts)}`)) {
-      if (histWasOpen) dlgHistory.showModal();
-      return;
-    }
-    const { t, stores } = tx([store], "readwrite");
-    stores[store].delete(record.id);
-    await new Promise((res, rej) => { t.oncomplete = res; t.onerror = () => rej(t.error); });
-    await refreshHistAndMain();
-    if (histWasOpen) dlgHistory.showModal();
-  }
-
-  async function editHistEntry(ev) {
-    const { store, tsField, record } = await findRecordByEvent(ev);
-    if (!record) { alert("Entrée introuvable."); return; }
-
-    const items = await getAll("items");
-    const item = items.find(i => i.id === ev.itemId);
-
-    const dlg = document.querySelector("#dlgEditHist");
-    const ehDate = document.querySelector("#ehDate");
-    const ehDueWrap = document.querySelector("#ehDueWrap");
-    const ehDueDate = document.querySelector("#ehDueDate");
-    const ehDuePreview = document.querySelector("#ehDuePreview");
-    const ehDesc = document.querySelector("#ehDesc");
-
-    const current = new Date(ev.ts);
-    ehDate.value = toLocalISO(current);
-
-    if (ev.type === "alert") {
-      ehDueWrap.style.display = "block";
-      ehDueDate.value = record.dueDateYMD;
-      updateDuePreview();
-      ehDueDate.oninput = updateDuePreview;
-      ehDate.oninput = updateDuePreview;
-    } else {
-      ehDueWrap.style.display = "none";
-      ehDueDate.oninput = null;
-      ehDate.oninput = null;
-    }
-
-    function updateDuePreview() {
-      const due = fromYMD(ehDueDate.value);
-      const alertD = new Date(ehDate.value);
-      if (!isNaN(due) && !isNaN(alertD)) {
-        alertD.setHours(0,0,0,0);
-        const days = Math.max(0, daysBetween(due, alertD));
-        ehDuePreview.textContent = `→ dû depuis ${days} jour(s)`;
-      } else {
-        ehDuePreview.textContent = "";
-      }
-    }
-
-    ehDesc.value = item ? item.description : "";
-
-    const histWasOpen = dlgHistory.open;
-    if (histWasOpen) dlgHistory.close();
-
-    dlg.showModal();
-
-    const result = await new Promise(resolve => {
-      function onSave() { cleanup(); resolve("save"); }
-      function onCancel() { cleanup(); resolve("cancel"); }
-      function cleanup() {
-        document.querySelector("#btnSaveEditHist").removeEventListener("click", onSave);
-        document.querySelector("#btnCancelEditHist").removeEventListener("click", onCancel);
-        document.querySelector("#btnCloseEditHist").removeEventListener("click", onCancel);
-      }
-      document.querySelector("#btnSaveEditHist").addEventListener("click", onSave);
-      document.querySelector("#btnCancelEditHist").addEventListener("click", onCancel);
-      document.querySelector("#btnCloseEditHist").addEventListener("click", onCancel);
-    });
-
-    dlg.close();
-
-    if (result !== "save") {
-      if (histWasOpen) { dlgHistory.showModal(); await renderHistoryGlobal(); }
-      return;
-    }
-
-    const parsedDate = new Date(ehDate.value);
-    if (isNaN(parsedDate.getTime())) { alert("Date invalide."); return; }
-    record[tsField] = parsedDate.getTime();
-
-    if (ev.type === "alert") {
-      const newDue = ehDueDate.value;
-      if (!newDue) { alert("Date d'échéance invalide."); return; }
-      record.dueDateYMD = newDue;
-      record.dueKey = `${ev.itemId}|${newDue}`;
-    }
-
-    await put(store, record);
-
-    if (item && ehDesc.value.trim() && ehDesc.value.trim() !== item.description) {
-      item.description = ehDesc.value.trim();
-      await put("items", item);
-    }
-
-    await refreshHistAndMain();
-    if (histWasOpen) dlgHistory.showModal();
-  }
-
-  function toLocalISO(d) {
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}T${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
-  }
-
-  async function refreshHistAndMain() {
-    await renderHistoryGlobal();
-    await render();
-  }
-
-  document.querySelector("#btnClearHist").addEventListener("click", async () => {
-    const ok = confirm("Vider tout le journal (Fait + Alertes) ? Les items restent.");
-    if (!ok) return;
-
-    const { t, stores } = tx(["checks","alerts","postpones"], "readwrite");
-    stores.checks.clear();
-    stores.alerts.clear();
-    stores.postpones.clear();
-    await new Promise((resolve, reject) => { t.oncomplete = resolve; t.onerror = () => reject(t.error); });
-
-    pending.clear();
-    updatePendingInfo();
-    await renderHistoryGlobal();
-    await render();
-  });
-
-  setInterval(render, 5 * 60 * 1000);
-  (async function init() {
-    db = await openDB();
-    updatePendingInfo();
-    await render();
-  })();
-})();
-</script>
-
-<script>
-(function () {
-  if (!('serviceWorker' in navigator)) return;
-
-  let refreshing = false;
-
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (refreshing) return;
-    refreshing = true;
-    window.location.reload();
-  });
-
-  window.addEventListener('load', async () => {
-    try {
-      const reg = await navigator.serviceWorker.register('./sw.js');
-
-      if (reg.waiting) {
-        reg.waiting.postMessage('SKIP_WAITING');
-      }
-
-      reg.addEventListener('updatefound', () => {
-        const newWorker = reg.installing;
-        if (!newWorker) return;
-
-        newWorker.addEventListener('statechange', () => {
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            newWorker.postMessage('SKIP_WAITING');
-          }
-        });
-      });
-
-      setInterval(() => {
-        reg.update().catch(() => {});
-      }, 60 * 1000);
-    } catch (err) {
-      console.warn('SW registration failed:', err);
-    }
-  });
-
-  let deferredPrompt = null;
-
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    deferredPrompt = e;
-
-    if (document.querySelector('#btnInstall')) return;
-
-    const btn = document.createElement('button');
-    btn.id = 'btnInstall';
-    btn.textContent = '📲 Installer';
-    btn.style.cssText = 'border-color:#3a8af9;color:#3a8af9;';
-
-    btn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      if (outcome === 'accepted') btn.remove();
-    });
-
-    const toolbar = document.querySelector('.toolbar');
-    if (toolbar) toolbar.appendChild(btn);
-  });
-
-  window.addEventListener('appinstalled', () => {
-    const btn = document.querySelector('#btnInstall');
-    if (btn) btn.remove();
-    deferredPrompt = null;
-  });
-})();
-</script>
+<!-- ═════════════ Entrée du journal ═════════════ -->
+<dialog class="sheet" id="dlgEntry" aria-labelledby="entryTitle">
+  <form class="sheet-body" id="entryForm" novalidate>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <h2 id="entryTitle"></h2>
+      <button type="button" class="icon-btn" data-close aria-label="Fermer"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="sheet-note" id="entryDetail"></p>
+    <label class="field" id="entryDateWrap">Date et heure
+      <input type="datetime-local" id="entryDate" />
+    </label>
+    <div class="sheet-foot">
+      <button type="button" class="btn ghost danger" id="entryDelete">Supprimer</button>
+      <button type="button" class="btn" data-close>Fermer</button>
+      <button type="submit" class="btn primary" id="entrySave">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ═════════════ Confirmation ═════════════ -->
+<dialog class="sheet" id="dlgConfirm" aria-labelledby="confirmTitle">
+  <form class="sheet-body" id="confirmForm" novalidate>
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h2 id="confirmTitle"></h2></div>
+    <p class="sheet-note" id="confirmText"></p>
+    <div class="sheet-foot">
+      <button type="button" class="btn" data-close>Annuler</button>
+      <button type="submit" class="btn primary" id="confirmOk">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="core.js?v=3.0.0"></script>
+<script src="app.js?v=3.0.0"></script>
 </body>
 </html>
