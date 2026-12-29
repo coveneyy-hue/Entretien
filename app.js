@@ -7,7 +7,7 @@
   "use strict";
   const C = self.EntretienCore;
   const { toYMD, fromYMD, dayStart, today, addDays, daysBetween, plural } = C;
-  const APP_VERSION = "3.0.0";
+  const APP_VERSION = "3.0.1";
 
   // ── Utilitaires ─────────────────────────────────────────────────
   const $ = s => document.querySelector(s);
@@ -799,7 +799,7 @@
       if (!res.ok) throw new Error(`le serveur répond ${res.status}`);
       const { publicKey } = await res.json();
       let sub = await reg.pushManager.getSubscription();
-      if (sub && sub.options?.applicationServerKey && b64url(sub.options.applicationServerKey) !== publicKey) { await sub.unsubscribe(); sub = null; }
+      if (sub) { await sub.unsubscribe(); sub = null; }   // toujours repartir d'un abonnement neuf
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(publicKey) });
       S.settings.pushUrl = url;
       S.settings.pushSig = "";
@@ -807,6 +807,7 @@
       setPushStatus("", false);
       await setupPeriodic();
       renderSettings();
+      loadPushEtat().catch(() => {});
       snack("Serveur de rappels connecté.");
     } catch (e) {
       setPushStatus("Connexion impossible : " + e.message);
@@ -831,12 +832,30 @@
       }
     } catch (e) { console.warn(e); }
     S.settings.pushUrl = ""; S.settings.pushSig = ""; S.settings.pushSyncedAt = 0;
+    pushEtat = null; showPushEtat();
     saveSettings();
     $("#sPushUrl").value = "";
     setPushStatus("", false);
     renderSettings();
     snack("Serveur déconnecté.");
   });
+
+  // Ce que le serveur sait de ce téléphone (affiché dans Réglages).
+  let pushEtat = null;
+  async function loadPushEtat() {
+    if (!S.settings.pushUrl || !pushSupported()) return;
+    const sub = await (await getReg())?.pushManager.getSubscription();
+    if (!sub) return;
+    pushEtat = await serverPost("/etat", { endpoint: sub.endpoint }).catch(() => null);
+    showPushEtat();
+  }
+  function showPushEtat() {
+    const e = pushEtat, el = $("#pushEtat");
+    el.textContent = !S.settings.pushUrl || !e ? "" : e.connu === false ? "Le serveur ne connaît plus ce téléphone : touche Reconnecter." :
+      [`Prochaine échéance : ${e.next || "aucune"}`, `heure : ${e.hour} h`, `dernier rappel envoyé : ${e.lastSent || "aucun"}`,
+       `dernière vérification du serveur : ${e.cron ? new Date(e.cron).toLocaleString("fr-CA") : "jamais (déclencheur Cron à vérifier)"}`,
+       ...(e.err ? [`dernier envoi refusé (erreur ${e.err})`] : [])].join(" · ");
+  }
 
   let pushTimer;
   function schedulePushSync() {
@@ -848,8 +867,21 @@
   async function syncPush(force = false) {
     if (!S.settings.pushUrl || !pushSupported()) return;
     const reg = await getReg();
-    const sub = await reg?.pushManager.getSubscription();
-    if (!sub) return;
+    if (!reg) return;
+    let sub = await reg.pushManager.getSubscription();
+    // Revérifie l'inscription au moins toutes les 12 h : le serveur ou le téléphone
+    // peut l'avoir perdue sans prévenir.
+    const stale = Date.now() - (S.settings.pushSyncedAt || 0) > 12 * 3600 * 1000;
+    if (sub && S.settings.pushSig && (stale || force)) {
+      const etat = await serverPost("/etat", { endpoint: sub.endpoint }).catch(() => null);
+      if (etat) pushEtat = etat;
+      if (etat?.connu === false) { await sub.unsubscribe(); sub = null; }   // abonnement expiré : on en crée un neuf
+    }
+    if (!sub) {
+      if (Notification.permission !== "granted") return;
+      const { publicKey } = await (await fetch(S.settings.pushUrl + "/cle")).json();
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(publicKey) });
+    }
     const body = {
       subscription: sub.toJSON(),
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -857,7 +889,7 @@
       next: rows.length ? rows[0].st.dueYMD : null,
     };
     const sig = JSON.stringify([sub.endpoint, body.tz, body.hour, body.next]);
-    if (!force && sig === S.settings.pushSig) return;
+    if (!force && !stale && sig === S.settings.pushSig) return;
     await serverPost("/abonnement", body);
     S.settings.pushSig = sig;
     S.settings.pushSyncedAt = Date.now();
@@ -961,7 +993,7 @@
     VIEWS.forEach(n => { $(`#view-${n}`).hidden = n !== view; });
     $$(".tabbar a").forEach(a => a.dataset.view === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     if (view === "journal") { jLimit = 150; renderJournal(); }
-    if (view === "reglages") renderSettings();
+    if (view === "reglages") { renderSettings(); loadPushEtat().catch(() => {}); }
     window.scrollTo(0, 0);
   }
   let pushedFromTasks = false;

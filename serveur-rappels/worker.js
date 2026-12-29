@@ -60,7 +60,7 @@ async function sendPush(endpoint, vapid, sub) {
   const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, vapid.key, enc.encode(unsigned));
   return fetch(endpoint, {
     method: "POST",
-    headers: { Authorization: `vapid t=${unsigned}.${b64u(sig)}, k=${vapid.pub}`, TTL: "43200", Urgency: "normal" },
+    headers: { Authorization: `vapid t=${unsigned}.${b64u(sig)}, k=${vapid.pub}`, TTL: "86400", Urgency: "high" },
     body: "",
   });
 }
@@ -87,6 +87,7 @@ function localNow(now, tz) {
 export async function runReminders(env, now = new Date()) {
   const vapid = await vapidKeys(env);
   const report = { checked: 0, sent: 0, removed: 0, failed: 0 };
+  await env.RAPPELS.put("cron", now.toISOString()).catch(() => {});
   let cursor;
   do {
     const page = await env.RAPPELS.list({ prefix: "sub:", cursor });
@@ -96,11 +97,19 @@ export async function runReminders(env, now = new Date()) {
       report.checked++;
       const { date, hour } = localNow(now, rec.tz);
       if (!rec.next || rec.next > date || hour < rec.hour || rec.lastSent === date) continue;
-      const res = await sendPush(rec.endpoint, vapid, contact(env));
-      if (res.status === 404 || res.status === 410) { await env.RAPPELS.delete(k.name); report.removed++; continue; }
-      if (!res.ok) { report.failed++; console.log("Push refusé", res.status, await res.text().catch(() => "")); continue; }
-      await env.RAPPELS.put(k.name, "1", { metadata: { ...rec, lastSent: date } });
-      report.sent++;
+      // Un envoi en erreur ne doit pas empêcher les autres téléphones de recevoir le leur.
+      try {
+        const res = await sendPush(rec.endpoint, vapid, contact(env));
+        if (res.status === 404 || res.status === 410) { await env.RAPPELS.delete(k.name); report.removed++; continue; }
+        if (!res.ok) {
+          report.failed++;
+          console.log("Push refusé", res.status, await res.text().catch(() => ""));
+          if (rec.err !== res.status) await env.RAPPELS.put(k.name, "1", { metadata: { ...rec, err: res.status } });
+          continue;
+        }
+        await env.RAPPELS.put(k.name, "1", { metadata: { ...rec, lastSent: date, err: 0 } });
+        report.sent++;
+      } catch (e) { report.failed++; console.log("Envoi impossible", String(e?.message || e)); }
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
@@ -140,6 +149,15 @@ export default {
       if (url.pathname === "/desabonnement") {
         if (typeof body.endpoint === "string") await env.RAPPELS.delete(await keyFor(body.endpoint));
         return json({ ok: true });
+      }
+
+      // État vu par le serveur, pour l'affichage dans les réglages de l'app.
+      if (url.pathname === "/etat") {
+        if (typeof body.endpoint !== "string") return json({ error: "abonnement manquant" }, 400);
+        const rec = (await env.RAPPELS.getWithMetadata(await keyFor(body.endpoint))).metadata;
+        const cron = await env.RAPPELS.get("cron");
+        if (!rec) return json({ connu: false, cron });
+        return json({ connu: true, next: rec.next, hour: rec.hour, lastSent: rec.lastSent, err: rec.err || 0, cron });
       }
 
       if (url.pathname === "/test") {

@@ -6,7 +6,7 @@
 // Change VERSION à chaque déploiement (et les ?v= dans index.html).
 // ================================================================
 
-const VERSION = "3.0.0";
+const VERSION = "3.0.1";
 importScripts(`./core.js?v=${VERSION}`);
 const C = self.EntretienCore;
 
