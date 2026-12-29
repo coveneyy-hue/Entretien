@@ -6,7 +6,7 @@
 // Change VERSION à chaque déploiement (et les ?v= dans index.html).
 // ================================================================
 
-const VERSION = "3.0.1";
+const VERSION = "3.1.0";
 importScripts(`./core.js?v=${VERSION}`);
 const C = self.EntretienCore;
 
@@ -94,7 +94,7 @@ async function remind({ fromPush = false } = {}) {
       due = C.statusList(all.items, all.checks).filter(r => r.st.isDue);
     }
     const settings = { ...C.DEFAULT_SETTINGS, ...(meta.settings || {}) };
-    const todayYMD = C.toYMD(C.today());
+    const slot = C.reminderSlot(settings);
 
     try {
       if (self.navigator.setAppBadge) {
@@ -103,11 +103,10 @@ async function remind({ fromPush = false } = {}) {
       }
     } catch { /* pastille non permise */ }
 
-    // Synchro périodique : au plus un rappel par jour, après l'heure choisie,
+    // Synchro périodique : au plus un rappel par heure choisie,
     // et seulement si l'app n'est pas déjà à l'écran.
     if (!fromPush) {
-      if (!due.length || meta.lastNotify === todayYMD) return;
-      if (new Date().getHours() < Number(settings.hour)) return;
+      if (!due.length || !slot || meta.lastNotify === slot) return;
       if (await hasVisibleClient()) return;
     }
 
@@ -125,7 +124,7 @@ async function remind({ fromPush = false } = {}) {
       badge: "icons/badge-96.png",
       data: { url: "./index.html#taches" },
     });
-    if (db && due.length) await C.putMeta(db, "lastNotify", todayYMD).catch(() => {});
+    if (db && due.length && slot) await C.putMeta(db, "lastNotify", slot).catch(() => {});
   } finally {
     if (db) db.close();
   }
@@ -172,6 +171,7 @@ self.addEventListener("pushsubscriptionchange", event => {
           subscription: sub.toJSON(),
           tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
           hour: Number(settings.hour),
+          hours: C.reminderHours(settings),
           next: rows.length ? rows[0].st.dueYMD : null,
           old: event.oldSubscription?.endpoint || null,
         }),

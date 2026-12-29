@@ -1,6 +1,6 @@
 # Serveur de rappels (gratuit, Cloudflare)
 
-Ce petit serveur envoie chaque jour, à l'heure choisie dans l'app, un signal à ton téléphone quand une tâche est due. Le téléphone affiche alors la liste à jour, même si l'app est fermée. C'est la seule façon d'avoir des rappels fiables sur **iPhone**, et c'est plus fiable que le rappel sans serveur sur Android.
+Ce petit serveur envoie chaque jour, aux heures choisies dans l'app, un signal à ton téléphone quand une tâche est due. Le téléphone affiche alors la liste à jour, même si l'app est fermée. C'est la seule façon d'avoir des rappels fiables sur **iPhone**, et c'est plus fiable que le rappel sans serveur sur Android.
 
 Coût : 0 $ (plan gratuit de Cloudflare Workers, pas de carte de crédit). Durée : environ 10 minutes, une seule fois.
 
@@ -25,7 +25,7 @@ Le serveur ne garde que l'adresse d'abonnement du téléphone, son fuseau horair
 1. Dans le Worker : **Settings** > **Triggers** > **Cron Triggers** > ajouter.
 2. Expression : `0 * * * *` (toutes les heures, à l'heure pile).
 
-Le serveur vérifie chaque heure ; il n'envoie un rappel qu'une fois par jour, à partir de l'heure choisie dans l'app.
+Le serveur vérifie chaque heure ; il envoie un rappel à chaque heure choisie dans l'app (une ou deux par jour), seulement s'il reste une tâche à faire.
 
 ## 4. (Facultatif) Ton courriel de contact
 

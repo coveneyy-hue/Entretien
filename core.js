@@ -123,10 +123,18 @@
     return { title, body: n === 1 ? lines[0].split(" — ")[1].replace(/^./, c => c.toUpperCase()) : lines.join("\n") };
   }
 
-  const DEFAULT_SETTINGS = { hour: 8, pushUrl: "", lastExport: 0 };
+  // hour2 = -1 : pas de deuxième rappel.
+  const reminderHours = s => [...new Set([Number(s.hour), Number(s.hour2)])].filter(h => Number.isInteger(h) && h >= 0 && h <= 23).sort((a, b) => a - b);
+  // Rappel en cours à ce moment de la journée (ex. « 2026-12-29T18 »), ou null s'il est trop tôt.
+  const reminderSlot = (s, now = new Date()) => {
+    const h = reminderHours(s).filter(x => x <= now.getHours()).pop();
+    return h === undefined ? null : `${toYMD(now)}T${pad2(h)}`;
+  };
+
+  const DEFAULT_SETTINGS = { hour: 8, hour2: 18, pushUrl: "", lastExport: 0 };
 
   root.EntretienCore = {
-    DB_NAME, DB_VER, DEFAULT_SETTINGS,
+    DB_NAME, DB_VER, DEFAULT_SETTINGS, reminderHours, reminderSlot,
     pad2, toYMD, fromYMD, dayStart, today, addDays, daysBetween, clamp, plural,
     openDB, readAll, putMeta,
     lastChecksByItem, computeStatus, statusList, reminderText,

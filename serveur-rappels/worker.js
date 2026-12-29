@@ -8,7 +8,7 @@
  *   - (facultatif) Variable CONTACT = "mailto:ton@courriel.com"
  *
  * Ce que le serveur garde : l'adresse d'abonnement push du téléphone,
- * son fuseau horaire, l'heure du rappel et la prochaine date d'échéance.
+ * son fuseau horaire, les heures de rappel et la prochaine date d'échéance.
  * Aucun nom de tâche. Le téléphone affiche lui-même la liste à jour
  * quand il reçoit le signal.
  */
@@ -82,8 +82,15 @@ function localNow(now, tz) {
   return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) % 24 };
 }
 
-// ── Toutes les heures : un rappel par jour et par téléphone, à l'heure choisie,
+// ── Toutes les heures : un rappel par téléphone à chaque heure choisie,
 //    tant que la prochaine échéance est atteinte ou dépassée.
+const cleanHours = body => {
+  const list = Array.isArray(body.hours) ? body.hours : [body.hour];
+  const ok = [...new Set(list)].filter(h => Number.isInteger(h) && h >= 0 && h <= 23).sort((a, b) => a - b).slice(0, 4);
+  return ok.length ? ok : [8];
+};
+const slotKey = (date, h) => `${date}T${String(h).padStart(2, "0")}`;
+
 export async function runReminders(env, now = new Date()) {
   const vapid = await vapidKeys(env);
   const report = { checked: 0, sent: 0, removed: 0, failed: 0 };
@@ -96,7 +103,11 @@ export async function runReminders(env, now = new Date()) {
       if (!rec?.endpoint) continue;
       report.checked++;
       const { date, hour } = localNow(now, rec.tz);
-      if (!rec.next || rec.next > date || hour < rec.hour || rec.lastSent === date) continue;
+      const h = (rec.hours || [rec.hour]).filter(x => x <= hour).pop();
+      if (!rec.next || rec.next > date || h === undefined) continue;
+      const slot = slotKey(date, h);
+      const done = rec.lastSlot || (rec.lastSent ? slotKey(rec.lastSent, rec.hour) : "");
+      if (done >= slot) continue;
       // Un envoi en erreur ne doit pas empêcher les autres téléphones de recevoir le leur.
       try {
         const res = await sendPush(rec.endpoint, vapid, contact(env));
@@ -107,7 +118,7 @@ export async function runReminders(env, now = new Date()) {
           if (rec.err !== res.status) await env.RAPPELS.put(k.name, "1", { metadata: { ...rec, err: res.status } });
           continue;
         }
-        await env.RAPPELS.put(k.name, "1", { metadata: { ...rec, lastSent: date, err: 0 } });
+        await env.RAPPELS.put(k.name, "1", { metadata: { ...rec, lastSent: date, lastSlot: slot, err: 0 } });
         report.sent++;
       } catch (e) { report.failed++; console.log("Envoi impossible", String(e?.message || e)); }
     }
@@ -137,9 +148,11 @@ export default {
         const rec = {
           endpoint,
           tz: validTz(body.tz) ? body.tz : "America/Toronto",
-          hour: Number.isInteger(body.hour) && body.hour >= 0 && body.hour <= 23 ? body.hour : 8,
+          hour: cleanHours(body)[0],
+          hours: cleanHours(body),
           next: /^\d{4}-\d{2}-\d{2}$/.test(body.next || "") ? body.next : null,
           lastSent: prev?.lastSent || null,
+          lastSlot: prev?.lastSlot || (prev?.lastSent ? slotKey(prev.lastSent, prev.hour) : null),
         };
         await env.RAPPELS.put(id, "1", { metadata: rec });
         if (typeof body.old === "string" && body.old !== endpoint) await env.RAPPELS.delete(await keyFor(body.old));
@@ -157,7 +170,7 @@ export default {
         const rec = (await env.RAPPELS.getWithMetadata(await keyFor(body.endpoint))).metadata;
         const cron = await env.RAPPELS.get("cron");
         if (!rec) return json({ connu: false, cron });
-        return json({ connu: true, next: rec.next, hour: rec.hour, lastSent: rec.lastSent, err: rec.err || 0, cron });
+        return json({ connu: true, next: rec.next, hour: rec.hour, hours: rec.hours || [rec.hour], lastSent: rec.lastSlot ? rec.lastSlot.replace("T", " à ") + " h" : rec.lastSent, err: rec.err || 0, cron });
       }
 
       if (url.pathname === "/test") {

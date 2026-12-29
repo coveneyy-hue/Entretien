@@ -7,7 +7,7 @@
   "use strict";
   const C = self.EntretienCore;
   const { toYMD, fromYMD, dayStart, today, addDays, daysBetween, plural } = C;
-  const APP_VERSION = "3.0.1";
+  const APP_VERSION = "3.1.0";
 
   // ── Utilitaires ─────────────────────────────────────────────────
   const $ = s => document.querySelector(s);
@@ -673,6 +673,9 @@
     const hour = $("#sHour");
     if (!hour.options.length) for (let h = 5; h <= 22; h++) hour.add(new Option(`${h} h`, String(h)));
     hour.value = String(S.settings.hour);
+    const hour2 = $("#sHour2");
+    if (!hour2.options.length) hour2.innerHTML = '<option value="-1">Aucun</option>' + hour.innerHTML;
+    hour2.value = String(S.settings.hour2);
 
     // Notifications
     const st = $("#notifStatus"), bOn = $("#btnNotif"), bTest = $("#btnNotifTest");
@@ -705,7 +708,7 @@
     $("#btnPushOff").hidden = !connected;
     if (!$("#pushStatus").dataset.msg) {
       $("#pushStatus").textContent = connected
-        ? `Connecté${S.settings.pushSyncedAt ? `, mis à jour ${ago(S.settings.pushSyncedAt)}` : ""}. Un rappel arrive chaque jour à l'heure choisie tant qu'une tâche est à faire.`
+        ? `Connecté${S.settings.pushSyncedAt ? `, mis à jour ${ago(S.settings.pushSyncedAt)}` : ""}. Un rappel arrive aux heures choisies tant qu'une tâche est à faire.`
         : "";
     }
 
@@ -730,8 +733,8 @@
     if (sticky) el.dataset.msg = "1"; else delete el.dataset.msg;
   }
 
-  $("#sHour").addEventListener("change", e => {
-    S.settings.hour = Number(e.target.value);
+  for (const [id, key] of [["#sHour", "hour"], ["#sHour2", "hour2"]]) $(id).addEventListener("change", e => {
+    S.settings[key] = Number(e.target.value);
     saveSettings();
     if (S.settings.pushUrl) syncPush(true).catch(err => setPushStatus("Mise à jour du serveur impossible : " + err.message));
   });
@@ -846,13 +849,16 @@
     if (!S.settings.pushUrl || !pushSupported()) return;
     const sub = await (await getReg())?.pushManager.getSubscription();
     if (!sub) return;
-    pushEtat = await serverPost("/etat", { endpoint: sub.endpoint }).catch(() => null);
+    const lire = () => serverPost("/etat", { endpoint: sub.endpoint }).catch(() => null);
+    pushEtat = await lire();
+    // Le serveur vient d'être mis à jour et n'a pas encore les bonnes heures.
+    if (pushEtat?.connu && String(pushEtat.hours) !== String(C.reminderHours(S.settings))) { await syncPush(true); pushEtat = await lire(); }
     showPushEtat();
   }
   function showPushEtat() {
     const e = pushEtat, el = $("#pushEtat");
     el.textContent = !S.settings.pushUrl || !e ? "" : e.connu === false ? "Le serveur ne connaît plus ce téléphone : touche Reconnecter." :
-      [`Prochaine échéance : ${e.next || "aucune"}`, `heure : ${e.hour} h`, `dernier rappel envoyé : ${e.lastSent || "aucun"}`,
+      [`Prochaine échéance : ${e.next || "aucune"}`, `${e.hours?.length > 1 ? "heures" : "heure"} : ${(e.hours || [e.hour]).map(h => h + " h").join(" et ")}`, `dernier rappel envoyé : ${e.lastSent || "aucun"}`,
        `dernière vérification du serveur : ${e.cron ? new Date(e.cron).toLocaleString("fr-CA") : "jamais (déclencheur Cron à vérifier)"}`,
        ...(e.err ? [`dernier envoi refusé (erreur ${e.err})`] : [])].join(" · ");
   }
@@ -886,9 +892,10 @@
       subscription: sub.toJSON(),
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
       hour: Number(S.settings.hour),
+      hours: C.reminderHours(S.settings),
       next: rows.length ? rows[0].st.dueYMD : null,
     };
-    const sig = JSON.stringify([sub.endpoint, body.tz, body.hour, body.next]);
+    const sig = JSON.stringify([sub.endpoint, body.tz, body.hours, body.next]);
     if (!force && !stale && sig === S.settings.pushSig) return;
     await serverPost("/abonnement", body);
     S.settings.pushSig = sig;
